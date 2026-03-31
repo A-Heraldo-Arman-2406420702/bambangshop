@@ -1,5 +1,4 @@
 use rocket::serde::{Deserialize, Serialize};
-use rocket::log;
 use rocket::serde::json::to_string;
 use rocket::tokio;
 use bambangshop::REQWEST_CLIENT;
@@ -21,7 +20,7 @@ impl Subscriber {
             .body(to_string(&payload).unwrap())
             .send().await.ok();
 
-        log::warn!("Sent {} notification of: [{}] {}, to: {}",
+        warn!("Sent {} notification of: [{}] {}, to: {}",
             payload.status, payload.product_type, payload.product_title, self.url);
     }
 }
