@@ -1,5 +1,5 @@
-# BambangShop Publisher App
-Tutorial and Example for Advanced Programming 2024 - Faculty of Computer Science, Universitas Indonesia
+# BambangShop Publisher App - Heraldo Arman
+Tutorial and Example for Advanced Programming 2026 - Faculty of Computer Science, Universitas Indonesia
 
 ---
 
@@ -77,7 +77,18 @@ This is the place for you to write reflections:
 ### Mandatory (Publisher) Reflections
 
 #### Reflection Publisher-1
+1. **Interface/Trait vs Single Model:** Dalam kasus BambangShop ini, *single Model struct* `Subscriber` sudah cukup karena semua *subscriber* (penerima notifikasi) memiliki perilaku dan struktur data yang sama persis (hanya butuh URL dan nama). Kita tidak butuh *interface* kecuali jika kita memiliki tipe *subscriber* yang berbeda-beda cara penanganannya.
+2. **DashMap vs Vec:** Menggunakan `DashMap` (struktur *dictionary/map*) jauh lebih baik karena URL *subscriber* harus unik. Dengan *map*, pencarian dan penghapusan data (saat *unsubscribe*) bisa dilakukan dalam waktu konstan O(1). Jika memakai `Vec` (*list*), program harus melakukan iterasi pencarian O(N) yang lebih lambat.
+3. **DashMap vs Singleton:** Kita tetap membutuhkan `DashMap` (atau `RwLock`/`Mutex`). *Singleton pattern* hanya menjamin bahwa *instance* database cuma ada satu di seluruh aplikasi, tetapi ia **tidak menjamin** keamanan saat diakses oleh banyak *thread* secara bersamaan. `DashMap` memberikan jaminan *thread-safe* tersebut.
 
 #### Reflection Publisher-2
+1. **Pemisahan Service dan Repository:** Pemisahan ini menerapkan prinsip *Separation of Concerns* dan *Single Responsibility Principle*. `Model` fokus pada bentuk data, `Repository` fokus pada urusan *database/storage* (simpan/hapus), dan `Service` fokus pada logika bisnis. Ini membuat kode lebih rapi, mudah diuji (*testable*), dan mudah dimodifikasi (*maintainable*).
+2. **Jika hanya pakai Model:** Kode akan menjadi sangat kotor dan membengkak (*God Object*). Interaksi antar model (seperti Product yang harus tahu cara mengirim Notification ke Subscriber) akan membuat kode menjadi sangat bergantung satu sama lain (*tightly coupled*), sehingga sulit untuk melacak *bug* atau menambah fitur baru.
+3. **Penggunaan Postman:** Postman sangat membantu karena kita bisa langsung melakukan *testing endpoint* API (seperti GET, POST, DELETE) beserta *payload* JSON-nya tanpa harus repot membuat aplikasi *frontend* terlebih dahulu. Kita juga bisa menyimpan riwayat *request* (sebagai *Collection*) untuk pengujian berulang.
 
 #### Reflection Publisher-3
+1. **Push vs Pull:** Dalam tutorial ini, kita menggunakan variasi **Push model**, di mana aplikasi utama (Publisher) secara aktif "mendorong" atau mengirimkan data notifikasi ke masing-masing *subscriber* lewat HTTP POST.
+2. **Kelebihan/Kekurangan variasi lain (Pull model):**
+   * *Kelebihan Pull:* Beban *server* Publisher lebih ringan karena tidak perlu repot mengirim pesan ke ribuan *subscriber*.
+   * *Kekurangan Pull:* *Subscriber* harus terus-menerus mengecek (melakukan *polling*) ke Publisher untuk melihat apakah ada *update* baru. Ini sangat memboroskan CPU dan *bandwidth* jaringan, serta membuat notifikasi tidak *real-time*.
+3. **Jika tidak menggunakan multi-threading:** Proses pengiriman notifikasi akan berjalan secara sinkron (berurutan). Jika ada 1000 *subscriber*, aplikasi harus menunggu pesan terkirim ke *subscriber* pertama hingga selesai, lalu lanjut ke yang kedua, dan seterusnya. Ini akan membuat *request* (seperti pembuatan produk) menjadi *loading* sangat lama atau *timeout*.
